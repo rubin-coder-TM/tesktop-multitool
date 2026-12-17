@@ -1,13 +1,13 @@
 {
   "format": "TesktopUpdateV1",
-  "version": "5.0.1",
-  "name": "Online Connect",
-  "package": "releases/Tesktop_multitool_5.0.1.zip",
-  "size": 432471,
-  "sha256": "065e6223ae679f9648187e8d2f1f9c279337237ba1b17a01065f2a66467b6227",
+  "version": "5.0.2",
+  "name": "Update Fix",
+  "package": "releases/Tesktop_multitool_5.0.2.zip",
+  "size": 432771,
+  "sha256": "aba7d69a7fc5db0d97272e18d6ef262dae274c9b491b2df9bdd0f21eca796d03",
   "changes": [
-    "Подключён отдельный репозиторий rubin-coder-TM/tesktop-multitool",
-    "Добавлено время последней успешной проверки обновлений",
-    "Сохранены настройки баннера и заметки"
+    "Исправлена возможная блокировка папки приложения при онлайн-обновлении",
+    "Добавлены подробные журналы установки",
+    "Настройки и заметки сохраняются"
   ]
 }

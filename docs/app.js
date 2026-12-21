@@ -2,41 +2,41 @@
 const raw = "https://raw.githubusercontent.com/rubin-coder-TM/tesktop-multitool/main/";
 const $ = id => document.getElementById(id);
 let category = "all";
-let stableVersion = "6.1.2";
-let setupAsset = {size:1106432}; // Verified public 6.1.2 release asset.
+let stableVersion = "6.2.0";
+let setupAsset = {}; // Verified installer release; size fetched from GitHub.
 let setupChecked = true;
-const setupURL = "https://github.com/rubin-coder-TM/tesktop-multitool/releases/download/installer-6.1.2/Tesktop_Setup_6.1.2.exe";
+const setupURL = "https://github.com/rubin-coder-TM/tesktop-multitool/releases/download/installer-6.2.0/Tesktop_Setup_6.2.0.exe";
 function syncSetup() {
   const button = $("setup-download");
   const zip = $("stable-download");
   const hero = $("hero-download");
   const note = $("hero-download-note");
   const status = $("setup-status");
-  const available = stableVersion === "6.1.2" && setupAsset !== null;
+  const available = stableVersion === "6.2.0" && setupAsset !== null;
   button.hidden = !available;
   $("setup-checksum").hidden = !available;
   zip.classList.toggle("secondary", available);
   zip.classList.toggle("primary", !available);
   if (available) {
     button.href = setupURL;
-    button.textContent = "↓ Скачать установщик EXE · " + (setupAsset.size / 1000000).toLocaleString("ru", {maximumFractionDigits:2}) + " МБ";
+    button.textContent = "↓ Скачать установщик EXE" + (Number.isSafeInteger(setupAsset.size) ? " · " + (setupAsset.size / 1000000).toLocaleString("ru", {maximumFractionDigits:2}) + " МБ" : "");
     hero.href = setupURL;
     note.textContent = "Windows · EXE-установщик · основной канал";
-    status.textContent = "Один файл, без ручной распаковки. Установщик 6.1.2 без цифровой подписи.";
+    status.textContent = "Один файл, без ручной распаковки. Установщик 6.2.0 без цифровой подписи.";
   } else {
     hero.href = zip.href;
     note.textContent = "Windows · ZIP-архив · основной канал";
-    status.textContent = stableVersion !== "6.1.2" ? "Для новой версии доступен ZIP." : setupChecked ? "Установщик EXE пока не подтверждён. Можно скачать ZIP." : "Проверяю доступность установщика EXE…";
+    status.textContent = stableVersion !== "6.2.0" ? "Для новой версии доступен ZIP." : setupChecked ? "Установщик EXE пока не подтверждён. Можно скачать ZIP." : "Проверяю доступность установщика EXE…";
   }
 }
 async function checkSetup() {
   try {
-    const response = await fetch("https://api.github.com/repos/rubin-coder-TM/tesktop-multitool/releases/tags/installer-6.1.2", {cache:"no-cache", credentials:"omit"});
+    const response = await fetch("https://api.github.com/repos/rubin-coder-TM/tesktop-multitool/releases/tags/installer-6.2.0", {cache:"no-cache", credentials:"omit"});
     if (response.status === 404) { setupAsset = null; return; }
     if (!response.ok) throw new Error("Installer status unavailable");
     const release = await response.json();
-    if (release.draft !== false || release.tag_name !== "installer-6.1.2" || !Array.isArray(release.assets)) throw new Error("Invalid release");
-    const asset = release.assets.find(a => a.name === "Tesktop_Setup_6.1.2.exe" && a.state === "uploaded" && a.browser_download_url === setupURL && Number.isSafeInteger(a.size) && a.size > 1000000 && a.size < 50000000);
+    if (release.draft !== false || release.tag_name !== "installer-6.2.0" || !Array.isArray(release.assets)) throw new Error("Invalid release");
+    const asset = release.assets.find(a => a.name === "Tesktop_Setup_6.2.0.exe" && a.state === "uploaded" && a.browser_download_url === setupURL && Number.isSafeInteger(a.size) && a.size > 1000000 && a.size < 50000000);
     if (!asset) { setupAsset = null; return; }
     setupAsset = asset;
   } catch { /* Retain the last verified release when the API is unavailable. */ }
@@ -92,7 +92,7 @@ function renderFeed(data, channel) {
       }));
     }
     const detail = document.querySelector(".current .text-link");
-    if (version !== "6.1.2") {
+    if (version !== "6.2.0") {
       detail.href = raw + "update.json";
       detail.textContent = "Данные текущего обновления ↗";
     }

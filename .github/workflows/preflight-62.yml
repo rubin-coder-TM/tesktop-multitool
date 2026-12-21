@@ -35,6 +35,6 @@ jobs:
         run: |
           unzip -q preflight.zip -d preflight
           cd preflight/sql
-          for file in auth-mock.sql 01_schema.sql 04_community.sql 06_cases.sql 07_community_periods.sql 08_community_cards_gallery.sql check-server.sql; do
+          for file in auth-mock.sql 01_schema.sql 04_community.sql 06_cases.sql 07_community_periods.sql 08_community_cards_gallery.sql seed-fixtures.sql 09_creator_keys.sql check-server.sql 09_creator_keys.sql check-idempotent.sql; do
             psql -h localhost -U postgres -d test -v ON_ERROR_STOP=1 -f "$file" || exit 1
           done

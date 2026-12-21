@@ -80,5 +80,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference='Stop'
-          gh release create installer-6.2.0 Tesktop_Setup_6.2.0.exe Tesktop_Setup_6.2.0.sha256.txt --target ${{ github.sha }} --title "Tesktop 6.2.0 — Beyond Desktop installer" --notes "Unsigned installer. Windows runner verified embedded package, fresh no-launch install and headless update from 6.1.2 with retained settings and backup. Interactive Windows 11 verification remains necessary; do not run if antivirus detects a threat."
+          gh release create installer-6.2.0 Tesktop_Setup_6.2.0.exe Tesktop_Setup_6.2.0.sha256.txt --target ${{ github.sha }} --title "Tesktop 6.2.0 - Beyond Desktop installer" --notes "Unsigned installer. Windows runner verified embedded package, fresh no-launch install and headless update from 6.1.2 with retained settings and backup. Interactive Windows 11 verification remains necessary; do not run if antivirus detects a threat."
           if ($LASTEXITCODE -ne 0) { throw 'Publishing failed' }

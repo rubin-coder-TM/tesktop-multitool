@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111114">
+<meta name="description" content="Tesktop Multitool — единое приложение для игр, работы, стримов и настройки Windows. Скачать актуальную версию, посмотреть изменения и инструменты.">
+<title>Tesktop Multitool — твой ПК, твои правила</title>
+<link rel="icon" href="assets/diamond.png"><link rel="stylesheet" href="styles.css"><script defer src="app.js"></script>
+</head>
+<body>
+<header class="header"><nav class="wrap nav" aria-label="Основная навигация">
+<a class="brand" href="#home"><img src="assets/diamond.png" alt="" width="34" height="34"><span>Tesktop<strong> Multitool</strong></span></a>
+<div class="navlinks"><a href="#tools">Инструменты</a><a href="#updates">Обновления</a><a href="#community">Сообщество</a><a href="#help">Установка</a></div>
+<a class="btn small" href="#download">Скачать</a>
+</nav></header>
+<main id="home">
+<section class="hero">
+<div class="hero-art" aria-hidden="true"></div>
+<div class="wrap hero-inner">
+<div class="hero-copy"><div class="eyebrow"><span class="dot"></span> <span id="hero-release">6.1.2 · Diamond Badges</span></div>
+<h1>Твой ПК.<br><span>Твои правила.</span></h1>
+<p>Игры, работа, стримы и персонализация. Все нужные инструменты для Windows в одном приложении.</p>
+<div class="actions"><a id="hero-download" class="btn primary" href="https://raw.githubusercontent.com/rubin-coder-TM/tesktop-multitool/main/releases/Tesktop_multitool_6.1.2.zip">↓ Скачать для Windows</a><a class="btn secondary" href="#tools">Посмотреть инструменты</a></div>
+<p class="fine">Windows · ZIP-архив · основной канал</p>
+</div>
+<div class="hero-mark"><img src="assets/diamond.png" alt="Логотип Tesktop" width="70" height="70"><div><strong>Moon Sakura</strong><small>Обои из Tesktop</small></div></div>
+</div>
+</section>
+<section class="wrap feature-strip" aria-label="Особенности">
+<div><strong>16</strong><span>инструментов</span></div><div><strong>54</strong><span>достижения</span></div><div><strong>6</strong><span>привилегий</span></div><div><strong>1</strong><span>приложение</span></div>
+</section>
+<section class="wrap section" id="tools">
+<div class="section-head"><div><span class="kicker">Каталог</span><h2>Всё под рукой.</h2><p>Выбери то, что нужно именно тебе.</p></div><label class="search"><span aria-hidden="true">⌕</span><input id="tool-search" type="search" placeholder="Найти инструмент" aria-label="Поиск инструментов"></label></div>
+<div class="filters" aria-label="Категории инструментов"><button class="filter active" data-category="all" aria-pressed="true">Все</button><button class="filter" data-category="Игры" aria-pressed="false">Игры</button><button class="filter" data-category="Работа" aria-pressed="false">Работа</button><button class="filter" data-category="Стримы" aria-pressed="false">Стримы</button><button class="filter" data-category="Удобство" aria-pressed="false">Удобство</button></div>
+<div class="tool-grid" id="tool-grid">
+<article class="tool" data-category="Удобство"><span class="tool-icon">▰</span><span class="category">Удобство</span><h3>Desktop Banner</h3><p>Виджет поверх рабочего стола, избранные приложения, ссылки, фото и быстрый доступ.</p></article>
+<article class="tool" data-category="Игры"><span class="tool-icon">✛</span><span class="category">Игры</span><h3>Игровая панель</h3><p>Закрепляй игры и запускай их из библиотеки или компактного режима.</p></article>
+<article class="tool" data-category="Работа"><span class="tool-icon">▤</span><span class="category">Работа</span><h3>Заметки</h3><p>Сохраняй идеи, списки и важные записи в одном месте.</p></article>
+<article class="tool" data-category="Удобство"><span class="tool-icon">▣</span><span class="category">Удобство</span><h3>Windows Manager</h3><p>Настраивай размер, прозрачность, обрезку и закрепление окон поверх других.</p></article>
+<article class="tool" data-category="Стримы"><span class="tool-icon">◉</span><span class="category">Стримы</span><h3>Stream Tools</h3><p>Проверка микрофона, полноэкранное видео для начала стрима и горячие клавиши.</p></article>
+<article class="tool" data-category="Игры"><span class="tool-icon">⌗</span><span class="category">Игры</span><h3>Helper CS</h3><p>Редактор прицелов, пресеты CFG, настройки и планы тренировок. Без автоматизации игровых действий.</p></article>
+<article class="tool" data-category="Игры"><span class="tool-icon">▩</span><span class="category">Игры</span><h3>Helper Minecraft</h3><p>Планы, список задач, рецепты крафта и избранное.</p></article>
+<article class="tool" data-category="Игры"><span class="tool-icon">↗</span><span class="category">Игры</span><h3>FPS и диагностика</h3><p>Сведения о ПК и замеры FPS через отдельно установленный официальный PresentMon.</p></article>
+<article class="tool" data-category="Стримы"><span class="tool-icon">◈</span><span class="category">Стримы</span><h3>FACEIT</h3><p>Статистика игрока CS2. Для загрузки нужен клиентский API-ключ FACEIT.</p></article>
+<article class="tool" data-category="Работа"><span class="tool-icon">▦</span><span class="category">Работа</span><h3>Расписание</h3><p>Календарь в едином стиле и события на каждый день.</p></article>
+<article class="tool" data-category="Удобство"><span class="tool-icon">☾</span><span class="category">Удобство</span><h3>Обои</h3><p>Аниме-обои, курсоры, настройки внешнего вида и свои изображения.</p></article>
+<article class="tool" data-category="Удобство"><span class="tool-icon">⌁</span><span class="category">Удобство</span><h3>PC Control</h3><p>Управление системными параметрами ПК и быстрые действия.</p></article>
+<article class="tool" data-category="Удобство"><span class="tool-icon">↖</span><span class="category">Удобство</span><h3>Mouse Manager</h3><p>Настройки мыши и профили для разных задач.</p></article>
+<article class="tool" data-category="Удобство"><span class="tool-icon">♙</span><span class="category">Удобство</span><h3>Профиль</h3><p>Аккаунт, достижения, роли, друзья, уровни и таблица лидеров.</p></article>
+<article class="tool" data-category="Удобство"><span class="tool-icon">✎</span><span class="category">Удобство</span><h3>Книга жалоб</h3><p>Обратная связь: сообщай об ошибках и предлагай улучшения.</p></article>
+<article class="tool" data-category="Удобство"><span class="tool-icon">⚙</span><span class="category">Удобство</span><h3>Общие настройки</h3><p>Единая тема и выбор инструментов для автозапуска.</p></article>
+</div><p id="no-results" class="muted" hidden>Ничего не найдено. Попробуй другое название.</p>
+</section>
+<section class="wrap section" id="download"><div class="section-head"><div><span class="kicker">Скачивание</span><h2>Выбери свою версию.</h2><p>Если устанавливаешь Tesktop впервые — выбирай основной канал.</p></div></div>
+<div class="download-grid">
+<article class="download-card stable"><span class="tag green">Основной канал</span><h3 id="stable-version">6.1.2</h3><p id="stable-name">Diamond Badges</p><p class="muted">Последняя опубликованная основная сборка.</p><a id="stable-download" class="btn primary" href="https://raw.githubusercontent.com/rubin-coder-TM/tesktop-multitool/main/releases/Tesktop_multitool_6.1.2.zip">↓ Скачать ZIP · 1,07 МБ</a><details><summary>Контрольная сумма SHA-256</summary><code class="hash" id="stable-hash">e18570d37ac18b57a7f8cbc7873d203c483543e558d263a7b626df6b4474777a</code><button class="link-button" data-copy="stable-hash">Копировать SHA-256</button></details></article>
+<article class="download-card"><span class="tag purple">Тестовый канал</span><h3 id="beta-version">6.1 Beta</h3><p id="beta-name">Diamond Community</p><p class="muted">Отдельная установка для тестирования. Версии бета-канала устанавливаются вручную.</p><a id="beta-download" class="btn secondary" href="https://raw.githubusercontent.com/rubin-coder-TM/tesktop-multitool/main/releases/Tesktop_multitool_6.1_Beta.zip">↓ Скачать Beta · 1,06 МБ</a><details><summary>Контрольная сумма SHA-256</summary><code class="hash" id="beta-hash">6bb2906fd03ea92a4ac94f796adc79a513626871af72bc50192b229e9d9da697</code><button class="link-button" data-copy="beta-hash">Копировать SHA-256</button></details></article>
+</div><p class="fine" id="feed-status" role="status">Показаны данные последней известной публикации. <a href="https://github.com/rubin-coder-TM/tesktop-multitool/tree/main/releases">Все архивы на GitHub</a>.</p>
+</section>
+<section class="wrap section" id="updates"><div class="section-head"><div><span class="kicker">История проекта</span><h2>Что нового?</h2></div></div>
+<div class="updates-grid"><article class="panel current"><span class="tag green">Последнее обновление</span><h3 id="latest-title">6.1.2 — Diamond Badges</h3><ul id="latest-changes"><li>Контрастные карточки достижений с иконками, прогрессом и XP.</li><li>Шесть уникальных цветов и значков привилегий.</li><li>ID скрыт в обычном интерфейсе, но доступен для копирования в профиле.</li><li>Права аккаунтов не изменены.</li></ul><a class="text-link" href="https://github.com/rubin-coder-TM/tesktop-multitool/blob/main/RELEASE_6.1.2.md">Подробнее о 6.1.2 ↗</a></article>
+<div class="panel version-history"><h3>Предыдущие версии</h3><a href="https://github.com/rubin-coder-TM/tesktop-multitool/blob/main/RELEASE_6.1.1.md"><div><strong>6.1.1</strong><small>Исправления интерфейса и списков</small></div><span>↗</span></a><a href="https://github.com/rubin-coder-TM/tesktop-multitool/blob/main/RELEASE_6.1.md"><div><strong>6.1 · Diamond Community</strong><small>Аккаунты, сообщество, новые инструменты</small></div><span>↗</span></a><a href="https://github.com/rubin-coder-TM/tesktop-multitool/tree/main/releases"><div><strong>Архив версий</strong><small>Все опубликованные сборки</small></div><span>↗</span></a></div></div>
+</section>
+<section class="wrap section" id="community"><div class="section-head"><div><span class="kicker">Сообщество Tesktop</span><h2>Твоя роль. Твой стиль.</h2><p>Цветные привилегии, медали, уровни и друзья.</p></div></div>
+<div class="roles">
+<div class="role" style="--role:#84e9ff"><img src="assets/diamond.png" alt="" width="28" height="28"><div><strong>Создатель</strong><small>Управление проектом · VIP</small></div></div>
+<div class="role" style="--role:#cea9ff"><span>✒</span><div><strong>Соавтор</strong><small>Предложения идей · VIP</small></div></div>
+<div class="role" style="--role:#8cebc5"><span>⬟</span><div><strong>Старший тестер</strong><small>Тестирование · VIP</small></div></div>
+<div class="role" style="--role:#ffaba9"><span>⚗</span><div><strong>Тестер</strong><small>Проверка сборок · VIP</small></div></div>
+<div class="role" style="--role:#ffe176"><span>♛</span><div><strong>VIP</strong><small>Дополнительная персонализация</small></div></div>
+<div class="role" style="--role:#d0d6e4"><span>♙</span><div><strong>Базовый</strong><small>Основные возможности</small></div></div>
+</div>
+<div class="vip-card"><div><span class="kicker gold">VIP</span><h3>Сделай Tesktop своим.</h3><p>Особые темы, рамки для аватарки, курсоры, обои, GIF-аватар и настройка акцентного цвета. Привилегии выдаёт создатель; покупка пока не доступна.</p></div><div class="vip-mark" aria-hidden="true">♛</div></div>
+<div class="community-grid"><article class="panel"><h3>Достижения и уровни</h3><p>54 достижения, медали и локальный XP. Онлайн-рейтинг считается отдельно от локального уровня. Ключи пока являются локальным счётчиком, кейсы не доступны.</p></article><article class="panel"><h3>Общайся с командой</h3><p>Предлагай идеи и сообщай об ошибках через книгу жалоб в приложении или GitHub.</p><a class="text-link" href="https://github.com/rubin-coder-TM/tesktop-multitool/issues/new">Предложить идею / сообщить об ошибке ↗</a><p class="fine">GitHub Issues публичны. Нужен аккаунт GitHub. Не публикуй пароли и личные данные.</p></article></div>
+</section>
+<section class="wrap section" id="roadmap"><div class="roadmap panel"><div class="section-head"><div><span class="tag purple">В планах · ещё не выпущено</span><h2>6.2 · Beyond Desktop</h2><p>Следующее обновление — быстрее доступ к инструментам и больше возможностей для сообщества.</p></div></div><div class="roadmap-grid"><article><h3>Quick Panel</h3><p>Настраиваемая панель быстрых действий и любимых приложений.</p></article><article><h3>Hotkey Manager</h3><p>Управление сочетаниями клавиш и предупреждения о конфликтах.</p></article><article><h3>Друзья и профиль</h3><p>Запросы из профиля, несколько медалей, новые VIP-фоны.</p></article><article><h3>Активность сообщества</h3><p>Уведомления о достижениях, еженедельные задания, сезонные медали, рейтинги за неделю, месяц и всё время, предложения пользователей.</p></article></div></div></section>
+<section class="wrap section" id="help"><div class="section-head"><div><span class="kicker">Поддержка</span><h2>Установка и обновления.</h2></div></div><div class="faq">
+<details open><summary>Как установить на Windows 11 впервые?</summary><ol><li>Скачай ZIP основного канала выше.</li><li>В папке «Загрузки» щёлкни архив правой кнопкой → «Извлечь всё» → «Извлечь». Дополнительная программа не нужна.</li><li>Проверь распакованные файлы антивирусом. Если обнаружена угроза, не запускай установщик.</li><li>В распакованной папке открой <strong>Install.cmd</strong> (файл сценария Windows). Дождись завершения установки.</li><li>Открой Tesktop через ярлык с бриллиантом.</li></ol></details>
+<details><summary>Как распаковать через WinRAR?</summary><p>Щёлкни ZIP правой кнопкой, выбери «Извлечь в Tesktop_multitool…». Затем действуй с шага 3 выше. Не запускай установщик прямо из архива.</p></details>
+<details><summary>Как обновлять через кнопку в приложении?</summary><p>Закрой все инструменты, оставь основное меню Tesktop, нажми «Проверить обновления» и затем «Обновить». Старые настройки должны сохраниться. Beta устанавливается отдельно и не заменяет основной канал.</p></details>
+<details><summary>Почему антивирус предупреждает об установщике?</summary><p>У текущей программы нет цифровой подписи. Это не доказывает ни безопасность, ни наличие вируса. Если антивирус обнаружил угрозу, не запускай файл и не отключай защиту. Сообщи автору точное название обнаружения. SHA-256 позволяет проверить совпадение скачанного файла с опубликованным, но не гарантирует безопасность.</p></details>
+<details><summary>Как создать аккаунт?</summary><p>Открой профиль в приложении, выбери регистрацию и придумай логин и пароль. Нужен интернет. Восстановление пароля по email пока не предусмотрено. Сайт не запрашивает пароль от Tesktop.</p></details>
+</div></section>
+</main>
+<footer><div class="wrap footer"><a class="brand" href="#home"><img src="assets/diamond.png" alt="" width="28" height="28">Tesktop Multitool</a><span>Создатель: official_yariks</span><a href="https://github.com/rubin-coder-TM/tesktop-multitool">GitHub ↗</a><a href="https://github.com/rubin-coder-TM/tesktop-multitool/issues">Обратная связь ↗</a></div></footer>
+</body></html>

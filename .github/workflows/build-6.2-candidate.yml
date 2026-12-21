@@ -55,10 +55,16 @@ jobs:
           '{"ci_fixture":"keep-me"}' | Set-Content -Encoding ascii $testSettings
           $oldUpdater=Get-Content (Join-Path $app 'UpdateFromZip.ps1') -Raw
           # Headless runner: suppress dialogs and relaunch only; leave archive validation and actual install intact.
-          $oldUpdater=$oldUpdater -replace '(?m)^\s*\$null=\[Windows\.MessageBox\]::Show\(\(.+?\),''Обновление'',''OK'',''Information''\).*$', ' Write-Host "PASS updater completed"'
-          $oldUpdater=$oldUpdater -replace '(?m)^\s*\$null=\[Windows\.MessageBox\]::Show\(\(.+?\),''Tesktop multitool'',''OK'',''Warning''\).*$', ' throw $_'
-          $oldUpdater=$oldUpdater -replace '(?m)^\s*if\(Test-Path -LiteralPath \$widget\)\{Start-Process.*$', ' Write-Host "CI: skip UI relaunch"'
-          if($oldUpdater -match '\[Windows\.MessageBox\]::Show' -or $oldUpdater -match 'if\(Test-Path -LiteralPath \$widget\)\{Start-Process'){throw 'Headless test transform failed'}
+          $dialogs=0;$restart=0
+          $lines=foreach($line in ($oldUpdater -split '\r?\n')){
+            if($line.Contains('[Windows.MessageBox]::Show')){
+              $dialogs++
+              if($line.Contains("'Warning'")){' throw $_'}else{' Write-Host "PASS updater completed"'}
+            }elseif($line.Contains('if(Test-Path -LiteralPath $widget){Start-Process')){$restart++;' Write-Host "CI: skip UI relaunch"'}
+            else{$line}
+          }
+          if($dialogs -ne 2 -or $restart -ne 1){throw "Headless test transform failed: dialogs=$dialogs restart=$restart"}
+          $oldUpdater=$lines -join [Environment]::NewLine
           $testScript=Join-Path $env:TEMP 'TesktopCI-Updater.ps1'
           [IO.File]::WriteAllText($testScript,$oldUpdater,[Text.UTF8Encoding]::new($true))
           & powershell.exe -NoProfile -STA -ExecutionPolicy RemoteSigned -File $testScript -Package $package -ExpectedHash '57190251a62b99e320d9ae73718eaf649452ac73668fb091fe1710ad89f4045b' -ExpectedVersion '6.2.0' -KeepBackup

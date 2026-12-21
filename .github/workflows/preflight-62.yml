@@ -1,0 +1,40 @@
+name: Tesktop 6.2 private-data-free preflight
+on:
+  push:
+    branches: ['dev-6.2-preflight']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse PowerShell, load WPF and compile native adapters
+        shell: powershell
+        run: |
+          Expand-Archive -LiteralPath preflight.zip -DestinationPath preflight
+          powershell.exe -NoProfile -STA -File preflight/check-windows.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Preflight failed' }
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local-ci-only
+          POSTGRES_DB: test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGPASSWORD: local-ci-only
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test migrations in disposable PostgreSQL
+        run: |
+          unzip -q preflight.zip -d preflight
+          cd preflight/sql
+          for file in auth-mock.sql 01_schema.sql 04_community.sql 06_cases.sql 07_community_periods.sql 08_community_cards_gallery.sql check-server.sql; do
+            psql -h localhost -U postgres -d test -v ON_ERROR_STOP=1 -f "$file" || exit 1
+          done

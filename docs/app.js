@@ -2,6 +2,46 @@
 const raw = "https://raw.githubusercontent.com/rubin-coder-TM/tesktop-multitool/main/";
 const $ = id => document.getElementById(id);
 let category = "all";
+let stableVersion = "6.1.2";
+let setupAsset = null;
+let setupChecked = false;
+const setupURL = "https://github.com/rubin-coder-TM/tesktop-multitool/releases/download/installer-6.1.2/Tesktop_Setup_6.1.2.exe";
+function syncSetup() {
+  const button = $("setup-download");
+  const zip = $("stable-download");
+  const hero = $("hero-download");
+  const note = $("hero-download-note");
+  const status = $("setup-status");
+  const available = stableVersion === "6.1.2" && setupAsset !== null;
+  button.hidden = !available;
+  $("setup-checksum").hidden = !available;
+  zip.classList.toggle("secondary", available);
+  zip.classList.toggle("primary", !available);
+  if (available) {
+    button.href = setupURL;
+    button.textContent = "↓ Скачать установщик EXE · " + (setupAsset.size / 1000000).toLocaleString("ru", {maximumFractionDigits:2}) + " МБ";
+    hero.href = setupURL;
+    note.textContent = "Windows · EXE-установщик · основной канал";
+    status.textContent = "Один файл, без ручной распаковки. Установщик 6.1.2 без цифровой подписи.";
+  } else {
+    hero.href = zip.href;
+    note.textContent = "Windows · ZIP-архив · основной канал";
+    status.textContent = stableVersion !== "6.1.2" ? "Для новой версии доступен ZIP." : setupChecked ? "Установщик EXE пока не подтверждён. Можно скачать ZIP." : "Проверяю доступность установщика EXE…";
+  }
+}
+async function checkSetup() {
+  try {
+    const response = await fetch("https://api.github.com/repos/rubin-coder-TM/tesktop-multitool/releases/tags/installer-6.1.2", {cache:"no-cache", credentials:"omit"});
+    if (!response.ok) throw new Error("Installer unavailable");
+    const release = await response.json();
+    if (release.draft !== false || release.tag_name !== "installer-6.1.2" || !Array.isArray(release.assets)) throw new Error("Invalid release");
+    const asset = release.assets.find(a => a.name === "Tesktop_Setup_6.1.2.exe" && a.state === "uploaded" && a.browser_download_url === setupURL && Number.isSafeInteger(a.size) && a.size > 1000000 && a.size < 50000000);
+    if (!asset) throw new Error("Missing installer asset");
+    setupAsset = asset;
+  } catch { setupAsset = null; }
+  finally { setupChecked = true; syncSetup(); }
+}
+checkSetup();
 function filterTools() {
   const query = $("tool-search").value.trim().toLocaleLowerCase("ru");
   let visible = 0;
@@ -41,7 +81,8 @@ function renderFeed(data, channel) {
   link.textContent = "↓ Скачать " + (channel === "beta" ? "Beta" : "ZIP") + " · " + (data.size / 1000000).toLocaleString("ru", {maximumFractionDigits:2}) + " МБ";
   if (channel === "stable") {
     $("hero-release").textContent = version + " · " + data.name;
-    $("hero-download").href = link.href;
+    stableVersion = version;
+    syncSetup();
     $("latest-title").textContent = version + " — " + data.name;
     if (Array.isArray(data.changes)) {
       const changes = data.changes.filter(x => typeof x === "string" && x.length && x.length <= 1000).slice(0, 30);

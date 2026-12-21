@@ -31,12 +31,12 @@ jobs:
           $p = Start-Process -FilePath $output -ArgumentList '--verify' -PassThru -Wait
           if ($p.ExitCode -ne 0) { throw 'Embedded package verification failed' }
           (Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash.ToLowerInvariant() + '  Tesktop_Setup_6.1.2.exe' | Set-Content -Encoding ascii 'Tesktop_Setup_6.1.2.sha256.txt'
-      - name: Smoke-test existing installer without opening its UI
+      - name: Smoke-test EXE installation without opening UI
         shell: powershell
         run: |
           $ErrorActionPreference='Stop'
-          $script = (Resolve-Path 'unpacked/Tesktop_multitool_6_1_2/Install.ps1').Path
-          $p = Start-Process -FilePath powershell.exe -ArgumentList ('-NoProfile -STA -ExecutionPolicy RemoteSigned -File "' + $script + '" -NoLaunch') -PassThru -Wait
+          $output = (Resolve-Path 'Tesktop_Setup_6.1.2.exe').Path
+          $p = Start-Process -FilePath $output -ArgumentList '--test-install' -PassThru -Wait
           if ($p.ExitCode -ne 0) { throw 'Installation smoke test failed' }
           $app = Join-Path $env:LOCALAPPDATA 'DesktopBannerWidget\App'
           foreach ($name in @('Manifest.json','Launch.ps1','OnlineUpdateBridge.cs','UpdateFromZip.ps1')) {
@@ -49,5 +49,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
-          gh release create installer-6.1.2 Tesktop_Setup_6.1.2.exe Tesktop_Setup_6.1.2.sha256.txt --target ${{ github.sha }} --title "Tesktop 6.1.2 — installer" --notes "Single-file unsigned setup for the existing stable 6.1.2 ZIP. The application version and update feed are unchanged. Embedded package and no-launch install were tested on a Windows runner; interactive desktop test is still pending. If antivirus reports a threat, do not run it."
+          gh release create installer-6.1.2 Tesktop_Setup_6.1.2.exe Tesktop_Setup_6.1.2.sha256.txt --target ${{ github.sha }} --title "Tesktop 6.1.2 - installer" --notes "Single-file unsigned setup for the existing stable 6.1.2 ZIP. The application version and update feed are unchanged. Embedded package and no-launch install were tested on a Windows runner; interactive desktop test is still pending. If antivirus reports a threat, do not run it."
           if ($LASTEXITCODE -ne 0) { throw 'Publishing failed' }

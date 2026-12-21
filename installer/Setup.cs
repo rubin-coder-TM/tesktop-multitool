@@ -24,6 +24,10 @@ namespace TesktopSetup {
                 } catch { return 1; }
                 finally { Cleanup(work); }
             }
+            // Explicit CI smoke-test mode, never used for ordinary launches.
+            if (args.Length == 1 && args[0] == "--test-install") {
+                try { Install(false); return 0; } catch { return 1; }
+            }
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             using (var form = new InstallerWindow()) Application.Run(form);

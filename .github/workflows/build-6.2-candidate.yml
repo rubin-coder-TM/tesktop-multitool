@@ -1,0 +1,78 @@
+name: Tesktop 6.2.0 release candidate
+on:
+  push:
+    branches: ['release-6.2-candidate']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify package and compile setup
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $package=(Resolve-Path 'releases/Tesktop_multitool_6.2.0.zip').Path
+          $expected='57190251a62b99e320d9ae73718eaf649452ac73668fb091fe1710ad89f4045b'
+          if ((Get-FileHash $package -Algorithm SHA256).Hash -ne $expected) { throw 'Unexpected package hash' }
+          Expand-Archive -LiteralPath $package -DestinationPath unpacked
+          $icon=(Resolve-Path 'unpacked/Tesktop_multitool_6_2_0/Diamond.ico').Path
+          $compiler=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          $source=(Resolve-Path 'installer/Setup.cs').Path
+          $output=Join-Path $PWD 'Tesktop_Setup_6.2.0.exe'
+          & $compiler /nologo /target:winexe /platform:anycpu /optimize+ /codepage:65001 "/out:$output" "/win32icon:$icon" "/resource:$package,Tesktop.Package.zip" /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.IO.Compression.dll $source
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $output)) { throw 'Compiler failed' }
+          $p=Start-Process -FilePath $output -ArgumentList '--verify' -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw 'Embedded package verification failed' }
+          (Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash.ToLowerInvariant() + '  Tesktop_Setup_6.2.0.exe' | Set-Content -Encoding ascii 'Tesktop_Setup_6.2.0.sha256.txt'
+      - name: Smoke-test fresh installation
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $output=(Resolve-Path 'Tesktop_Setup_6.2.0.exe').Path
+          $p=Start-Process -FilePath $output -ArgumentList '--test-install' -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw 'Installation smoke test failed' }
+          $app=Join-Path $env:LOCALAPPDATA 'DesktopBannerWidget\App'
+          foreach ($name in @('Manifest.json','Launch.ps1','OnlineUpdateBridge.cs','UpdateFromZip.ps1','ReactionTrainer.ps1','Community62.ps1','Assets/CursorScheme_Diamond_16.json')) {
+            if (-not (Test-Path (Join-Path $app $name))) { throw "Missing $name" }
+          }
+          if ((Get-Content (Join-Path $app 'Manifest.json') -Raw | ConvertFrom-Json).version -ne '6.2.0') { throw 'Wrong version installed' }
+          Write-Host 'PASS fresh installation'
+      - name: Upgrade from 6.1.2 preserving existing data
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $package=(Resolve-Path 'releases/Tesktop_multitool_6.2.0.zip').Path
+          $root=Join-Path $env:LOCALAPPDATA 'DesktopBannerWidget'
+          $app=Join-Path $root 'App'
+          Expand-Archive -LiteralPath 'releases/Tesktop_multitool_6.1.2.zip' -DestinationPath old
+          $oldScript=(Resolve-Path 'old/Tesktop_multitool_6_1_2/Install.ps1').Path
+          & powershell.exe -NoProfile -STA -ExecutionPolicy RemoteSigned -File $oldScript -NoLaunch -NoBackup
+          if($LASTEXITCODE -ne 0){throw 'Old version installation failed'}
+          if((Get-Content (Join-Path $app 'Manifest.json') -Raw|ConvertFrom-Json).version -ne '6.1.2'){throw 'Old version not installed'}
+          $testSettings=Join-Path $root 'settings.json'
+          '{"ci_fixture":"keep-me"}' | Set-Content -Encoding ascii $testSettings
+          $oldUpdater=Get-Content (Join-Path $app 'UpdateFromZip.ps1') -Raw
+          # Headless runner: suppress dialogs and relaunch only; leave archive validation and actual install intact.
+          $oldUpdater=$oldUpdater -replace '(?m)^\s*\$null=\[Windows\.MessageBox\]::Show\(\(.+?\),''Обновление'',''OK'',''Information''\).*$', ' Write-Host "PASS updater completed"'
+          $oldUpdater=$oldUpdater -replace '(?m)^\s*\$null=\[Windows\.MessageBox\]::Show\(\(.+?\),''Tesktop multitool'',''OK'',''Warning''\).*$', ' throw $_'
+          $oldUpdater=$oldUpdater -replace '(?m)^\s*if\(Test-Path -LiteralPath \$widget\)\{Start-Process.*$', ' Write-Host "CI: skip UI relaunch"'
+          if($oldUpdater -match '\[Windows\.MessageBox\]::Show' -or $oldUpdater -match 'if\(Test-Path -LiteralPath \$widget\)\{Start-Process'){throw 'Headless test transform failed'}
+          $testScript=Join-Path $env:TEMP 'TesktopCI-Updater.ps1'
+          [IO.File]::WriteAllText($testScript,$oldUpdater,[Text.UTF8Encoding]::new($true))
+          & powershell.exe -NoProfile -STA -ExecutionPolicy RemoteSigned -File $testScript -Package $package -ExpectedHash '57190251a62b99e320d9ae73718eaf649452ac73668fb091fe1710ad89f4045b' -ExpectedVersion '6.2.0' -KeepBackup
+          if($LASTEXITCODE -ne 0){throw 'Upgrade process failed'}
+          if((Get-Content (Join-Path $app 'Manifest.json') -Raw|ConvertFrom-Json).version -ne '6.2.0'){throw 'Upgrade did not install 6.2.0'}
+          if((Get-Content $testSettings -Raw).Trim() -ne '{"ci_fixture":"keep-me"}'){throw 'Existing settings lost'}
+          $backup=@(Get-ChildItem (Join-Path $root 'Backups') -Filter 'Manifest.json' -Recurse | Where-Object { (Get-Content $_.FullName -Raw|ConvertFrom-Json).version -eq '6.1.2' })
+          if($backup.Count -eq 0){throw 'Backup missing'}
+          Write-Host 'PASS upgrade, retained settings and 6.1.2 backup'
+      - name: Publish verified installer
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          gh release create installer-6.2.0 Tesktop_Setup_6.2.0.exe Tesktop_Setup_6.2.0.sha256.txt --target ${{ github.sha }} --title "Tesktop 6.2.0 — Beyond Desktop installer" --notes "Unsigned installer. Windows runner verified embedded package, fresh no-launch install and headless update from 6.1.2 with retained settings and backup. Interactive Windows 11 verification remains necessary; do not run if antivirus detects a threat."
+          if ($LASTEXITCODE -ne 0) { throw 'Publishing failed' }

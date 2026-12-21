@@ -10,8 +10,8 @@ using System.Windows.Forms;
 
 namespace TesktopSetup {
     internal static class Program {
-        private const string PackageHash = "e18570d37ac18b57a7f8cbc7873d203c483543e558d263a7b626df6b4474777a";
-        private const string PackageFolder = "Tesktop_multitool_6_1_2";
+        private const string PackageHash = "57190251a62b99e320d9ae73718eaf649452ac73668fb091fe1710ad89f4045b";
+        private const string PackageFolder = "Tesktop_multitool_6_2_0";
 
         [STAThread]
         private static int Main(string[] args) {
@@ -126,7 +126,7 @@ namespace TesktopSetup {
             Font = new Font("Segoe UI", 10F);
             try { Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch {}
             var heading = LabelAt("Tesktop Multitool", 23, 23, 430, 42, 23F, FontStyle.Bold);
-            var version = LabelAt("6.1.2 Diamond Badges  •  Установка для Windows", 25, 69, 430, 25, 10F, FontStyle.Regular);
+            var version = LabelAt("6.2.0 Beyond Desktop  •  Установка для Windows", 25, 69, 430, 25, 10F, FontStyle.Regular);
             version.ForeColor = Color.FromArgb(169, 221, 239);
             var help = LabelAt("Закрой открытые инструменты Tesktop. Установщик сохранит существующие данные, создаст ярлык и подключит основной канал обновлений.", 25, 108, 430, 67, 10F, FontStyle.Regular);
             help.ForeColor = Color.Gainsboro;

@@ -1,0 +1,53 @@
+name: Build Tesktop 6.1.2 setup
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'installer/Setup.cs'
+      - '.github/workflows/build-setup.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify package and compile setup
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = (Resolve-Path 'releases/Tesktop_multitool_6.1.2.zip').Path
+          $expected = 'E18570D37AC18B57A7F8CBC7873D203C483543E558D263A7B626DF6B4474777A'
+          if ((Get-FileHash $package -Algorithm SHA256).Hash -ne $expected) { throw 'Unexpected package hash' }
+          Expand-Archive -LiteralPath $package -DestinationPath unpacked
+          $icon = (Resolve-Path 'unpacked/Tesktop_multitool_6_1_2/Diamond.ico').Path
+          $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          if (-not (Test-Path $compiler)) { throw 'Compiler not found' }
+          $source = (Resolve-Path 'installer/Setup.cs').Path
+          $output = Join-Path $PWD 'Tesktop_Setup_6.1.2.exe'
+          & $compiler /nologo /target:winexe /platform:anycpu /optimize+ /codepage:65001 "/out:$output" "/win32icon:$icon" "/resource:$package,Tesktop.Package.zip" /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.IO.Compression.dll $source
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $output)) { throw 'Compiler failed' }
+          $p = Start-Process -FilePath $output -ArgumentList '--verify' -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw 'Embedded package verification failed' }
+          (Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash.ToLowerInvariant() + '  Tesktop_Setup_6.1.2.exe' | Set-Content -Encoding ascii 'Tesktop_Setup_6.1.2.sha256.txt'
+      - name: Smoke-test existing installer without opening its UI
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $script = (Resolve-Path 'unpacked/Tesktop_multitool_6_1_2/Install.ps1').Path
+          $p = Start-Process -FilePath powershell.exe -ArgumentList ('-NoProfile -STA -ExecutionPolicy RemoteSigned -File "' + $script + '" -NoLaunch') -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw 'Installation smoke test failed' }
+          $app = Join-Path $env:LOCALAPPDATA 'DesktopBannerWidget\App'
+          foreach ($name in @('Manifest.json','Launch.ps1','OnlineUpdateBridge.cs','UpdateFromZip.ps1')) {
+            if (-not (Test-Path (Join-Path $app $name))) { throw "Missing $name" }
+          }
+          if ((Get-Content (Join-Path $app 'Manifest.json') -Raw | ConvertFrom-Json).version -ne '6.1.2') { throw 'Wrong version installed' }
+      - name: Publish setup package
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          gh release create installer-6.1.2 Tesktop_Setup_6.1.2.exe Tesktop_Setup_6.1.2.sha256.txt --target ${{ github.sha }} --title "Tesktop 6.1.2 — installer" --notes "Single-file unsigned setup for the existing stable 6.1.2 ZIP. The application version and update feed are unchanged. Embedded package and no-launch install were tested on a Windows runner; interactive desktop test is still pending. If antivirus reports a threat, do not run it."
+          if ($LASTEXITCODE -ne 0) { throw 'Publishing failed' }

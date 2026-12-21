@@ -3,8 +3,8 @@ const raw = "https://raw.githubusercontent.com/rubin-coder-TM/tesktop-multitool/
 const $ = id => document.getElementById(id);
 let category = "all";
 let stableVersion = "6.1.2";
-let setupAsset = null;
-let setupChecked = false;
+let setupAsset = {size:1106432}; // Verified public 6.1.2 release asset.
+let setupChecked = true;
 const setupURL = "https://github.com/rubin-coder-TM/tesktop-multitool/releases/download/installer-6.1.2/Tesktop_Setup_6.1.2.exe";
 function syncSetup() {
   const button = $("setup-download");
@@ -32,13 +32,14 @@ function syncSetup() {
 async function checkSetup() {
   try {
     const response = await fetch("https://api.github.com/repos/rubin-coder-TM/tesktop-multitool/releases/tags/installer-6.1.2", {cache:"no-cache", credentials:"omit"});
-    if (!response.ok) throw new Error("Installer unavailable");
+    if (response.status === 404) { setupAsset = null; return; }
+    if (!response.ok) throw new Error("Installer status unavailable");
     const release = await response.json();
     if (release.draft !== false || release.tag_name !== "installer-6.1.2" || !Array.isArray(release.assets)) throw new Error("Invalid release");
     const asset = release.assets.find(a => a.name === "Tesktop_Setup_6.1.2.exe" && a.state === "uploaded" && a.browser_download_url === setupURL && Number.isSafeInteger(a.size) && a.size > 1000000 && a.size < 50000000);
-    if (!asset) throw new Error("Missing installer asset");
+    if (!asset) { setupAsset = null; return; }
     setupAsset = asset;
-  } catch { setupAsset = null; }
+  } catch { /* Retain the last verified release when the API is unavailable. */ }
   finally { setupChecked = true; syncSetup(); }
 }
 checkSetup();

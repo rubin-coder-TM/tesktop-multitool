@@ -9,7 +9,7 @@ Windows 10/11 desktop multitool. Stable baseline: 6.2.0 Beyond Desktop. Beta is 
 - `installer/Setup.cs`: C# Windows installer source.
 - `.github/workflows/build-setup.yml`: manually dispatched Windows build, verification and installer publication.
 - `docs/index.html`, `docs/app.js`: project website files.
-- `RELEASE_6.2.0.md`: current release notes and verification limitations. README.md still describes 5.3.2; do not treat it as current release metadata.
+- `RELEASE_6.2.0.md`: current release notes and verification limitations. README.md provides the current public overview; update.json is the authoritative stable version manifest.
 
 ## Application and local data
 Verified package entry names from installer CI: `Manifest.json`, `Launch.ps1`, `OnlineUpdateBridge.cs`, `UpdateFromZip.ps1`, `ReactionTrainer.ps1`, `Community62.ps1`, `Assets/CursorScheme_Diamond_16.json`. Application uses PowerShell and C# components. Installed app: `%LOCALAPPDATA%/DesktopBannerWidget/App`; settings: `%LOCALAPPDATA%/DesktopBannerWidget/settings.json`; backups: `%LOCALAPPDATA%/DesktopBannerWidget/Backups`. Preserve user data during upgrades.

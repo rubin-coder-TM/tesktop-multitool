@@ -1,10 +1,10 @@
 # Tesktop Multitool — Roadmap
 
 ## Current stable release
-- 6.2.0 — Beyond Desktop.
+- 6.3.0 — Unification.
 
-## Next update — 6.3.0 Unification
-All items below are planned, not shipped.
+## 6.3.0 Unification — scope and follow-up
+Original approved scope below. Unchecked items are not individually verified; see RELEASE_6.3.0.md for shipped changes and limitations.
 
 ### Tool consolidation
 - [ ] Rename Desktop Banner to Banner; preserve existing settings and shortcuts.
@@ -63,6 +63,7 @@ No additional approved items yet.
 
 ## Completed milestones
 - [x] Publish 6.2.0 Beyond Desktop.
+- [x] Publish 6.3.0 Unification ZIP and stable update feed.
 - [x] Add AGENTS.md with ECO/NORMAL development rules.
 - [x] Create ROADMAP.md.
 - [x] Record approved 6.3.0 roadmap.

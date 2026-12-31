@@ -79,11 +79,12 @@ jobs:
           if($backup.Count -eq 0){throw 'Backup missing'}
           Write-Host 'PASS upgrade, retained settings and 6.2.0 backup'
       - name: Publish verified installer
-        shell: powershell
+        shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference='Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
           gh release view installer-6.3.0 *> $null
           if ($LASTEXITCODE -eq 0) { Write-Host 'Installer release already exists; no asset replaced'; exit 0 }
           gh release create installer-6.3.0 Tesktop_Setup_6.3.0.exe Tesktop_Setup_6.3.0.sha256.txt --target ${{ github.sha }} --title "Tesktop 6.3.0 - Unification installer" --notes "Unsigned installer. Windows runner verified embedded package, fresh no-launch install and headless update from 6.2.0 with retained settings and backup. Interactive Windows 11 verification remains necessary; do not run if antivirus detects a threat."

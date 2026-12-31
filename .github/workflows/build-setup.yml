@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['releases/Tesktop_multitool_6.3.0.zip']
+    paths: ['releases/Tesktop_multitool_6.3.0.zip', '.github/workflows/build-setup.yml']
 permissions:
   contents: write
 jobs:
@@ -41,54 +41,7 @@ jobs:
           }
           if ((Get-Content (Join-Path $app 'Manifest.json') -Raw | ConvertFrom-Json).version -ne '6.3.0') { throw 'Wrong version installed' }
           & powershell.exe -NoProfile -STA -ExecutionPolicy RemoteSigned -File (Join-Path $app 'Windows_Check.ps1')
-          if($LASTEXITCODE -ne 0 -or -not (Select-String -LiteralPath (Join-Path $app 'Windows_check_report.txt') -Pattern '^Total failed checks: 0
-          Write-Host 'PASS fresh installation'
-      - name: Upgrade from 6.2.0 preserving existing data
-        shell: powershell
-        run: |
-          $ErrorActionPreference='Stop'
-          $package=(Resolve-Path 'releases/Tesktop_multitool_6.3.0.zip').Path
-          $root=Join-Path $env:LOCALAPPDATA 'DesktopBannerWidget'
-          $app=Join-Path $root 'App'
-          Expand-Archive -LiteralPath 'releases/Tesktop_multitool_6.2.0.zip' -DestinationPath old
-          $oldScript=(Resolve-Path 'old/Tesktop_multitool_6_2_0/Install.ps1').Path
-          & powershell.exe -NoProfile -STA -ExecutionPolicy RemoteSigned -File $oldScript -NoLaunch -NoBackup
-          if($LASTEXITCODE -ne 0){throw 'Old version installation failed'}
-          if((Get-Content (Join-Path $app 'Manifest.json') -Raw|ConvertFrom-Json).version -ne '6.2.0'){throw 'Old version not installed'}
-          $testSettings=Join-Path $root 'settings.json'
-          '{"ci_fixture":"keep-me"}' | Set-Content -Encoding ascii $testSettings
-          $oldUpdater=Get-Content (Join-Path $app 'UpdateFromZip.ps1') -Raw
-          # Headless runner: suppress dialogs and relaunch only; leave archive validation and actual install intact.
-          $dialogs=0;$restart=0
-          $lines=foreach($line in ($oldUpdater -split '\r?\n')){
-            if($line.Contains('[Windows.MessageBox]::Show')){
-              $dialogs++
-              if($line.Contains("'Warning'")){' throw $_'}else{' Write-Host "PASS updater completed"'}
-            }elseif($line.Contains('if(Test-Path -LiteralPath $widget){Start-Process')){$restart++;' Write-Host "CI: skip UI relaunch"'}
-            else{$line}
-          }
-          if($dialogs -ne 2 -or $restart -ne 1){throw "Headless test transform failed: dialogs=$dialogs restart=$restart"}
-          $oldUpdater=$lines -join [Environment]::NewLine
-          $testScript=Join-Path $env:TEMP 'TesktopCI-Updater.ps1'
-          [IO.File]::WriteAllText($testScript,$oldUpdater,[Text.UTF8Encoding]::new($true))
-          & powershell.exe -NoProfile -STA -ExecutionPolicy RemoteSigned -File $testScript -Package $package -ExpectedHash 'e9986487d6af58f7a7318d139a4702decdc8c12f30f255ce521c09cce79149cf' -ExpectedVersion '6.3.0' -KeepBackup
-          if($LASTEXITCODE -ne 0){throw 'Upgrade process failed'}
-          if((Get-Content (Join-Path $app 'Manifest.json') -Raw|ConvertFrom-Json).version -ne '6.3.0'){throw 'Upgrade did not install 6.3.0'}
-          if((Get-Content $testSettings -Raw).Trim() -ne '{"ci_fixture":"keep-me"}'){throw 'Existing settings lost'}
-          $backup=@(Get-ChildItem (Join-Path $root 'Backups') -Filter 'Manifest.json' -Recurse | Where-Object { (Get-Content $_.FullName -Raw|ConvertFrom-Json).version -eq '6.2.0' })
-          if($backup.Count -eq 0){throw 'Backup missing'}
-          Write-Host 'PASS upgrade, retained settings and 6.2.0 backup'
-      - name: Publish verified installer
-        shell: powershell
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $ErrorActionPreference='Stop'
-          gh release view installer-6.3.0 *> $null
-          if ($LASTEXITCODE -eq 0) { Write-Host 'Installer release already exists; no asset replaced'; exit 0 }
-          gh release create installer-6.3.0 Tesktop_Setup_6.3.0.exe Tesktop_Setup_6.3.0.sha256.txt --target ${{ github.sha }} --title "Tesktop 6.3.0 - Unification installer" --notes "Unsigned installer. Windows runner verified embedded package, fresh no-launch install and headless update from 6.2.0 with retained settings and backup. Interactive Windows 11 verification remains necessary; do not run if antivirus detects a threat."
-          if ($LASTEXITCODE -ne 0) { throw 'Publishing failed' }
-)){throw 'Windows preflight failed'}
+          if($LASTEXITCODE -ne 0 -or -not (Select-String -LiteralPath (Join-Path $app 'Windows_check_report.txt') -Pattern '^Total failed checks: 0$')){throw 'Windows preflight failed'}
           Write-Host 'PASS fresh installation'
       - name: Upgrade from 6.2.0 preserving existing data
         shell: powershell
